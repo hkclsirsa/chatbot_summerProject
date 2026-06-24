@@ -6,7 +6,7 @@ def sidebar():
 
         # Top logo
         st.image(
-            "assets/logo.png",
+            "ui/assets/logo.png",
             width=80
         )
 
@@ -34,12 +34,13 @@ def sidebar():
 
         # Space before profile
         st.markdown(
-            "<br><br><br>",
+            "<br><br>",
             unsafe_allow_html=True
         )
 
 
         st.divider()
+
 
 
         # Profile section
