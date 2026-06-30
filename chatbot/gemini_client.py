@@ -1,39 +1,22 @@
-# import google.generativeai as genai
-# import os
-# from dotenv import load_dotenv
-
-# load_dotenv()
-
-# genai.configure(
-#     api_key=os.getenv("GEMINI_API_KEY"))
-
-# model=genai.GenerativeModel("gemini-1.5-flash")
-# model = genai.GenerativeModel("gemini-2.5-flash")
-
-# def get_response(question):
-#     response=model.generate_content(question)
-#     return response.text
-    
-# print("yes working")
- 
-from google import genai
 import os
+from pathlib import Path
+
 from dotenv import load_dotenv
+from google import genai
 
 
-load_dotenv()
+load_dotenv(dotenv_path=Path(__file__).resolve().parents[1] / ".env")
+
+api_key = os.getenv("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY")
+client = genai.Client(api_key=api_key) if api_key else None
 
 
-client = genai.Client(
-    api_key=os.getenv("GEMINI_API_KEY")
-)
-
-
-def generate_response(prompt):
+def get_response(prompt):
+    if client is None:
+        raise RuntimeError("Gemini API key is missing. Set GOOGLE_API_KEY or GEMINI_API_KEY in your environment.")
 
     response = client.models.generate_content(
         model="gemini-2.5-flash",
-        contents=prompt
+        contents=prompt,
     )
-
     return response.text

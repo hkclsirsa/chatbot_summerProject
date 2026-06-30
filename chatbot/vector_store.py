@@ -101,8 +101,8 @@
 import faiss
 import numpy as np
 
-from knowledge_base import load_documents
-from embeding_model import create_document_embeddings
+from .embeding_model import create_document_embeddings
+from .knowledge_base import load_documents
 
 
 def create_vector_store():

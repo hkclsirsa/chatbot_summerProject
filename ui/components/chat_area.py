@@ -1,27 +1,34 @@
 import streamlit as st
-from chatbot.gemini_client import get_response
+
+from chatbot.main import answer_question
 
 
 def chat_area():
-    # Chat title
     st.title("RAG Assistant")
-    # chat container
-    chat_container = st.container()
 
-    with chat_container:
+    if "messages" not in st.session_state:
+        st.session_state.messages = []
 
-        # Dummy messages for UI                       
-        st.chat_message("assistant").write("Hello 👋 I am your RAG assistant. How can I help you?")
-        st.chat_message("user").write("Explain my documents")
-        st.chat_message("assistant").write( "Sure, I will search the knowledge base." )
-           
+    for message in st.session_state.messages:
+        with st.chat_message(message["role"]):
+            st.write(message["content"])
 
-# Input area at bottom
-    prompt = st.chat_input(
-        "Ask something...")
-    
+    if not st.session_state.messages:
+        with st.chat_message("assistant"):
+            st.write("Hello 👋 I am your RAG assistant. How can I help you?")
+
+    prompt = st.chat_input("Ask something...")
+
     if prompt:
-       print("User Prompt:", prompt)
-       answer = get_response(prompt)
-       print("Gemini Answer:", answer)
-       st.write(answer)
+        st.session_state.messages.append({"role": "user", "content": prompt})
+        with st.chat_message("user"):
+            st.write(prompt)
+
+        try:
+            answer = answer_question(prompt)
+        except Exception as exc:
+            answer = f"Sorry, I could not answer that right now. Error: {exc}"
+
+        st.session_state.messages.append({"role": "assistant", "content": answer})
+        with st.chat_message("assistant"):
+            st.write(answer)

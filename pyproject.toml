@@ -1,0 +1,18 @@
+[project]
+name = "chatbot-summerproject"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "dotenv>=0.9.9",
+    "faiss-cpu>=1.14.3",
+    "google-genai>=2.10.0",
+    "numpy>=2.5.0",
+    "streamlit>=1.58.0",
+]
+
+[tool.uv.workspace]
+members = [
+    "chatbot",
+]
