@@ -1,71 +1,122 @@
 import streamlit as st
 
-def sidebar():
-   
 
-# Inject custom CSS
+def sidebar():
+
+    # ==========================
+    # Hide Sidebar Header
+    # ==========================
+
     hide_sidebar_header = """
     <style>
-        div[data-testid="stSidebarHeader"] {
-            
-           display:none;
+        div[data-testid="stSidebarHeader"]{
+            display:none;
         }
     </style>
     """
 
     st.markdown(hide_sidebar_header, unsafe_allow_html=True)
 
-    
-#    st.markdown("""
-#    <style>
-#    section[data-testid="stSidebar"] * {
-#     margin-top: 0 !important;
-#     padding-top: 0 !important;}
-#    </style>""", unsafe_allow_html=True)
-    
+    # ==========================
+    # Initialize Session State
+    # ==========================
+
+    if "messages" not in st.session_state:
+        st.session_state.messages = []
+
+    if "chat_history" not in st.session_state:
+        st.session_state.chat_history = []
+
+    # ==========================
+    # Sidebar
+    # ==========================
 
     with st.sidebar:
 
-        # Top logo
         st.image(
             "assets/logo.png",
             width=70
         )
+
         st.title("My Chatbot")
 
-        # st.divider()
-        #new chat
-        st.button("➕ New Chat")
-        # st.divider()
-        # History section
+        # ----------------------
+        # New Chat
+        # ----------------------
+
+        if st.button("➕ New Chat"):
+
+            # Save current chat before clearing
+            if st.session_state.messages:
+
+                title = "New Chat"
+
+                # Find first user message
+                for message in st.session_state.messages:
+
+                    if message["role"] == "user":
+
+                        title = message["content"][:30]
+
+                        if len(message["content"]) > 30:
+                            title += "..."
+
+                        break
+
+                st.session_state.chat_history.append(
+                    {
+                        "title": title,
+                        "messages": st.session_state.messages.copy()
+                    }
+                )
+
+            # Start fresh chat
+            st.session_state.messages = []
+
+            st.rerun()
+
+        
+
+        # ----------------------
+        # History
+        # ----------------------
+
         st.subheader("History")
-        
-
-        st.button("Python Chat")
-        st.button("RAG Discussion")
-        
 
 
-        # st.divider()
+        for index, chat in enumerate(st.session_state.chat_history):
+
+            col1, col2 = st.columns([4, 1])
 
 
-        # New chat section
-        # st.subheader("New Chat")
+            # Open chat button
+            with col1:
 
-        # st.button("➕ New Chat")
+                if st.button(
+                    chat["title"],
+                    key=f"open_{index}"
+                ):
 
+                    st.session_state.messages = chat["messages"].copy()
 
-        # Space before profile
-        # st.markdown(
-        #     "<br><br>",
-        #     unsafe_allow_html=True
-        # )
-
-
-        # st.divider()
+                    st.rerun()
 
 
+            # Delete button
+            with col2:
 
-        # Profile section
+                if st.button(
+                    "🗑",
+                    key=f"delete_{index}"
+                ):
+
+                    st.session_state.chat_history.pop(index)
+
+                    st.rerun()
+
+        # ----------------------
+        # Profile
+        # ----------------------
+
         st.button("👤 Profile")
         st.button("⚙ Settings")
