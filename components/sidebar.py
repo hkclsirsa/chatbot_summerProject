@@ -28,7 +28,7 @@ def sidebar():
 
         # Top logo
         st.image(
-            "ui/assets/logo.png",
+            "assets/logo.png",
             width=70
         )
         st.title("My Chatbot")
@@ -39,6 +39,7 @@ def sidebar():
         # st.divider()
         # History section
         st.subheader("History")
+        
 
         st.button("Python Chat")
         st.button("RAG Discussion")

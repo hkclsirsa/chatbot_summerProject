@@ -11,7 +11,7 @@ def generate_answer(question, retrieved_documents):
     prompt = f"""
 You are a helpful AI assistant.
 
-Answer the user's question using ONLY the provided context. If the answer is not available in the context, say that you don't have enough information.
+Answer the user's question using ONLY the provided context. If the answer is not available in the context, say that you don't have enough information.but do respond to greetings and goodbye messages
 
 Context:
 {context}
