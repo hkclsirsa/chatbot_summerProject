@@ -1,5 +1,10 @@
 import streamlit as st
 
+from database.crud import (
+    get_user_conversations,
+    get_chat_history,
+)
+
 
 def sidebar():
 
@@ -24,8 +29,8 @@ def sidebar():
     if "messages" not in st.session_state:
         st.session_state.messages = []
 
-    if "chat_history" not in st.session_state:
-        st.session_state.chat_history = []
+    if "conversation_id" not in st.session_state:
+        st.session_state.conversation_id = None
 
     # ==========================
     # Sidebar
@@ -44,79 +49,74 @@ def sidebar():
         # New Chat
         # ----------------------
 
-        if st.button("➕ New Chat"):
+        if st.button("➕ New Chat", use_container_width=True):
 
-            # Save current chat before clearing
-            if st.session_state.messages:
-
-                title = "New Chat"
-
-                # Find first user message
-                for message in st.session_state.messages:
-
-                    if message["role"] == "user":
-
-                        title = message["content"][:30]
-
-                        if len(message["content"]) > 30:
-                            title += "..."
-
-                        break
-
-                st.session_state.chat_history.append(
-                    {
-                        "title": title,
-                        "messages": st.session_state.messages.copy()
-                    }
-                )
-
-            # Start fresh chat
             st.session_state.messages = []
+            st.session_state.conversation_id = None
 
             st.rerun()
 
-        
+        st.divider()
 
         # ----------------------
-        # History
+        # Conversation History
         # ----------------------
 
         st.subheader("History")
 
+        conversations = get_user_conversations(
+            st.session_state.user["id"]
+        )
 
-        for index, chat in enumerate(st.session_state.chat_history):
+        if conversations:
 
-            col1, col2 = st.columns([4, 1])
-
-
-            # Open chat button
-            with col1:
+            for conversation in conversations:
 
                 if st.button(
-                    chat["title"],
-                    key=f"open_{index}"
+                    conversation["title"],
+                    key=f'conversation_{conversation["id"]}',
+                    use_container_width=True,
                 ):
 
-                    st.session_state.messages = chat["messages"].copy()
+                    history = get_chat_history(
+                        conversation["id"]
+                    )
+
+                    st.session_state.messages = [
+                        {
+                            "role": message["role"],
+                            "content": message["content"]
+                        }
+                        for message in history
+                    ]
+
+                    st.session_state.conversation_id = conversation["id"]
 
                     st.rerun()
 
+        else:
+            st.caption("No conversations yet.")
 
-            # Delete button
-            with col2:
+        # ==========================
+        # User Profile
+        # ==========================
 
-                if st.button(
-                    "🗑",
-                    key=f"delete_{index}"
-                ):
+        st.divider()
 
-                    st.session_state.chat_history.pop(index)
+        user = st.session_state.user
 
-                    st.rerun()
+        st.markdown(f"### 👤 {user['name']}")
+        st.caption(user["email"])
 
-        # ----------------------
-        # Profile
-        # ----------------------
+        if st.button(
+            "🚪 Logout",
+            use_container_width=True
+        ):
+            for key in [
+                "user",
+                "messages",
+                "conversation_id"
+            ]:
+                st.session_state.pop(key, None)
 
-        st.button("👤 Profile")
-        st.button("⚙ Settings")
+            st.rerun()

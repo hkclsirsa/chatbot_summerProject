@@ -1,70 +1,76 @@
 import streamlit as st
 
+from database.crud import (
+    create_conversation,
+    save_message,
+)
+
 from chatbot.main import answer_question
 
 
-def chat_area():
-
-    st.title("RAG Assistant")
-
-    # ==========================
-    # Initialize Session State
-    # ==========================
+def render_chat_area():
 
     if "messages" not in st.session_state:
         st.session_state.messages = []
 
-    if "chat_history" not in st.session_state:
-        st.session_state.chat_history = []
+    if "conversation_id" not in st.session_state:
+        st.session_state.conversation_id = None
 
-    # ==========================
-    # Display Current Chat
-    # ==========================
+    st.title("RAG Assistant")
 
-    if st.session_state.messages:
+    # Display existing messages
+    for message in st.session_state.messages:
+        with st.chat_message(message["role"]):
+            st.markdown(message["content"])
 
-        for message in st.session_state.messages:
-            with st.chat_message(message["role"]):
-                st.write(message["content"])
+    # User input
+    if prompt := st.chat_input("Ask anything..."):
 
-    else:
+        # Create conversation only once
+        if st.session_state.conversation_id is None:
 
-        with st.chat_message("assistant"):
-            st.write("Hello 👋 I am your RAG assistant. How can I help you?")
+            conversation_id = create_conversation(
+                st.session_state.user["id"],
+                prompt
+            )
 
-    # ==========================
-    # Chat Input
-    # ==========================
+            st.session_state.conversation_id = conversation_id
 
-    prompt = st.chat_input("Ask something...")
-
-    if prompt:
-
-        # User Message
+        # Show user message
         st.session_state.messages.append(
             {
                 "role": "user",
-                "content": prompt
+                "content": prompt,
             }
         )
 
         with st.chat_message("user"):
-            st.write(prompt)
+            st.markdown(prompt)
 
-        # Generate Answer
-        try:
-            answer = answer_question(prompt)
+        # Save user message
+        save_message(
+            st.session_state.conversation_id,
+            "user",
+            prompt,
+        )
 
-        except Exception as exc:
-            answer = f"Sorry, I could not answer that right now.\n\n{exc}"
+        # Generate AI response
+        response = answer_question(prompt)
 
-        # Assistant Message
+        # Show AI response
         st.session_state.messages.append(
             {
                 "role": "assistant",
-                "content": answer
+                "content": response,
             }
         )
 
         with st.chat_message("assistant"):
-            st.write(answer)
+            st.markdown(response)
+
+        # Save AI response
+        save_message(
+            st.session_state.conversation_id,
+            "assistant",
+            response,
+        )

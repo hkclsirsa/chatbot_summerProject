@@ -8,10 +8,17 @@ sys.path.append(
 )
 
 from components.sidebar import sidebar
-from components.chat_area import chat_area
+from components.chat_area import render_chat_area
+from components.auth import auth_page
+
+if "user" not in st.session_state:
+
+    auth_page()
+
+else:
+
+    sidebar()
+
+    render_chat_area()
 
 
-sidebar()
-
-chat_area()
-    

@@ -3,11 +3,13 @@ name = "chatbot-summerproject"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
-requires-python = ">=3.14"
+requires-python = ">=3.12,<3.13"
 dependencies = [
+    "bcrypt>=5.0.0",
     "dotenv>=0.9.9",
     "faiss-cpu>=1.14.3",
     "google-genai>=2.10.0",
+    "mysql-connector-python>=9.7.0",
     "numpy>=2.5.0",
     "streamlit>=1.58.0",
 ]
